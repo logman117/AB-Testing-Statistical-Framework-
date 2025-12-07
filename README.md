@@ -568,6 +568,53 @@ pytest tests/ -n 24
 - Joblib for parallel processing
 - Matplotlib/Seaborn for visualization
 
+---
+
+## Overfitting Prevention
+
+### Required Tests (Statistical Rigor)
+- Type I error rate validation (should be ~alpha)
+- Multiple comparison correction verification
+- Power analysis accuracy tests
+- Bootstrap coverage probability tests
+
+### Key Checks
+```python
+# Type I error rate validation (no effect scenario)
+def validate_type_i_error(test_function, n_sims=10000, alpha=0.05):
+    """Under null hypothesis, rejection rate should be ~alpha"""
+    rejections = 0
+    for _ in range(n_sims):
+        # Generate data with NO effect
+        control = np.random.normal(0, 1, 100)
+        treatment = np.random.normal(0, 1, 100)  # Same distribution
+
+        if test_function(control, treatment)['p_value'] < alpha:
+            rejections += 1
+
+    type_i_error = rejections / n_sims
+    assert abs(type_i_error - alpha) < 0.02, \
+        f"Type I error {type_i_error:.3f} should be ~{alpha}"
+
+# Multiple comparison correction test
+def test_bonferroni_controls_fwer(n_tests=20, n_sims=1000):
+    """Family-wise error rate should be controlled"""
+    fwer = 0
+    for _ in range(n_sims):
+        p_values = np.random.uniform(0, 1, n_tests)  # Under null
+        corrected = multipletests(p_values, method='bonferroni')[1]
+        if any(corrected < 0.05):
+            fwer += 1
+
+    fwer_rate = fwer / n_sims
+    assert fwer_rate < 0.07, f"FWER {fwer_rate:.3f} not controlled"
+```
+
+### A/B Testing Pitfalls
+- Peeking at results inflates Type I error
+- Multiple comparisons increase false positives
+- Effect sizes can be inflated by early stopping
+
 ## Status
 
 **NOT STARTED**
