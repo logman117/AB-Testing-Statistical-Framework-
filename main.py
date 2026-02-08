@@ -388,7 +388,6 @@ def main():
     """Main entry point."""
     print("\n" + "=" * 60)
     print("  A/B TESTING STATISTICAL FRAMEWORK")
-    print("  Project 14 - AI/ML Portfolio")
     print("=" * 60)
 
     # Run the example A/B test
